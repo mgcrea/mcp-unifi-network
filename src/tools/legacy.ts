@@ -321,11 +321,13 @@ export const registerLegacyTools = (
         // client stays connected. Without this cross-reference a device online
         // continuously for four months reports as absent for four months —
         // measured at 23 of 46 connected clients on a live console.
+        const [userPath, staPath] = await Promise.all([
+          sitePath(site, "/rest/user"),
+          sitePath(site, "/stat/sta"),
+        ]);
         const [data, live] = await Promise.all([
-          legacy.request<unknown[]>("GET", await sitePath(site, "/rest/user")),
-          legacy
-            .request<unknown[]>("GET", await sitePath(site, "/stat/sta"))
-            .catch(() => [] as unknown[]),
+          legacy.request<unknown[]>("GET", userPath),
+          legacy.request<unknown[]>("GET", staPath).catch(() => [] as unknown[]),
         ]);
         const connected = new Set(
           (Array.isArray(live) ? live : [])
